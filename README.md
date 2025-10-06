@@ -1,4 +1,4 @@
-<h2 align="center">Unsupervised Deep Image Stitching for Remote Sensing: Aligning Features Across Large-Scale Geometric Distortions</h2>
+<h2 align="center">Radiation-Tolerant Unsupervised Deep Image Stitching for Remote Sensing</h2>
 <p align="center">
     <!-- <a href="https://github.com/yyywxk/RT-UDRSIS/blob/main/LICENSE">
         <img alt="license" src="https://img.shields.io/badge/LICENSE-Apache%202.0-blue">
