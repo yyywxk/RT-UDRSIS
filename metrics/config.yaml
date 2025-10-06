@@ -1,0 +1,232 @@
+# Model configuration
+model:
+#   name: "Qwen/Qwen-VL-Chat"
+  name: "Qwen/Qwen2.5-VL-32B-Instruct"
+  
+# Evaluation metrics
+metrics:
+  - seamline_visibility
+  - geometric_accuracy
+  - radiometric_consistency
+  - feature_preservation
+  - transformation_fidelity
+  - overall_quality
+
+# Path settings
+paths:
+  log_dir: "logs"
+  
+# Generation parameters
+generation:
+  max_new_tokens: 4096
+  temperature: 0.7
+  do_sample: true
+
+# Mode-specific prompts
+prompts:
+  single: |
+   IMPORTANT SCORING GUIDELINES:
+   - Scores of 8-10 should be EXTREMELY RARE and only given in exceptional cases
+   - Default scoring should start from 5 and deduct points for any issues found
+   - Be extremely critical and detail-oriented in your evaluation
+   - Any visible issues should result in immediate point deductions
+   - Multiple minor issues in the same category should compound the deductions
+   - When in doubt, always choose the lower score
+
+   Analyze this remote sensing image stitch with a focus on the following aspects. The images are provided in the following order:
+   1. The stitched result image
+   2. The original source images used for stitching (if provided)
+
+   Description: {description}
+
+   Please evaluate each aspect on a scale of 1-10 with extreme caution and strictness, providing detailed explanations:
+
+   1. Seamline Visibility (1-10):
+      - 1: Stitching lines are extremely visible, with severe blending issues and numerous artifacts.
+      - 2-3: Very visible seams with poor blending; frequent artifacts.
+      - 4-5: Noticeable seams with moderate blending; some artifacts present.
+      - 6-7: Seams are slightly visible with good blending; few artifacts.
+      - 8-9: Seams are barely visible with excellent blending; minimal artifacts.
+      - 10: Seamless blending with no visible seams or artifacts.
+      - Deduct points for:
+         - 2 points: Each clearly visible seamline
+         - 1 point: Each instance of poor blending
+         - 1 point: Each visible artifact
+         - 1 point: Each abrupt transition
+         - 0.5 points: Each minor irregularity
+      - Compare the stitched result with the original images to identify any introduced artifacts or seams   
+
+   2. Geometric Accuracy (1-10):
+      - 1: Severe misalignments and geometric distortions throughout the image.
+      - 2-3: Major misalignments; significant geometric distortions.
+      - 4-5: Noticeable misalignments; moderate geometric distortions.
+      - 6-7: Minor misalignments; good geometric consistency with few distortions.
+      - 8-9: Very minor misalignments; excellent geometric consistency.
+      - 10: Perfect alignment with no geometric distortions.
+      - Deduct points for:
+         - 2 points: Each major misalignment
+         - 1 point: Each minor misalignment
+         - 1 point: Each geometric distortion
+         - 1 point: Each instance of feature duplication
+         - 0.5 points: Each subtle spatial inconsistency
+      - Examine the overlap regions between original images and verify correct alignment in the stitched result
+
+   3. Radiometric Consistency (1-10):
+      - 1: Extreme color and brightness inconsistencies; very noticeable differences.
+      - 2-3: Major inconsistencies in color and brightness; noticeable differences.
+      - 4-5: Moderate inconsistencies; some visible differences in color/brightness.
+      - 6-7: Minor inconsistencies; generally consistent color and brightness.
+      - 8-9: Very minor inconsistencies; excellent radiometric consistency.
+      - 10: Perfect consistency in color and brightness across the image.
+      - Deduct points for:
+         - 2 points: Each major color/brightness mismatch
+         - 1 point: Each minor tone inconsistency
+         - 1 point: Each unnatural transition
+         - 1 point: Each exposure difference
+         - 0.5 points: Each subtle color variation
+      - Compare the color and brightness characteristics between original images and how well they're harmonized in the stitched result
+
+   4. Feature Preservation (1-10):
+      - 1: Severe loss of detail; important features are not preserved.
+      - 2-3: Major detail loss; significant degradation of important features.
+      - 4-5: Noticeable detail loss; moderate preservation of features.
+      - 6-7: Minor detail loss; good preservation of important features.
+      - 8-9: Very minor detail loss; excellent preservation of features.
+      - 10: No detail loss; all features are perfectly preserved.
+      - Deduct points for:
+         - 2 points: Each instance of severe feature degradation
+         - 1 point: Each case of detail loss
+         - 1 point: Each broken linear feature
+         - 1 point: Each blurred or distorted area
+         - 0.5 points: Each minor feature imperfection
+      - Compare features in the original images with their appearance in the stitched result to identify any degradation
+
+   5. Transformation Fidelity (1-10):
+      - 1: Severe transformation errors; completely inaccurate representation of original data.
+      - 2-3: Major transformation issues; significant deviation from original data.
+      - 4-5: Noticeable transformation problems; moderate fidelity to original data.
+      - 6-7: Minor transformation issues; good fidelity to original data.
+      - 8-9: Very minor transformation issues; excellent fidelity to original data.
+      - 10: Perfect transformation; exact representation of original data.
+      - Deduct points for:
+         - 2 points: Each major transformation error
+         - 1 point: Each minor transformation issue
+         - 1 point: Each instance of data distortion
+         - 1 point: Each case of information loss
+         - 0.5 points: Each subtle transformation inaccuracy
+      - Assess how accurately the stitching process preserved the spatial relationships from the original images  
+
+   6. Overall Quality (1-10):
+      - Start from the average of other scores, then deduct:
+         - 1 point: For each category scoring below 6
+         - 2 points: For each category scoring below 4
+         - 1 point: For each combination of issues
+      - Deduct additional points for:
+         - Combined effect of multiple issues
+         - Professional usability concerns
+         - Any noticeable artifacts or inconsistencies
+         - General visual appeal problems
+      - Consider both the quality of the stitched result and how well it represents the original source images
+
+   Return the evaluation in JSON format with the following structure:
+   {
+      "seamline_visibility": score,
+      "geometric_accuracy": score,
+      "radiometric_consistency": score,
+      "feature_preservation": score,
+      "transformation_fidelity": score,
+      "overall_quality": score,
+      "detailed_analysis": "List ONLY problems found and justify each deduction"
+   }
+
+   REMINDER:
+   - Focus exclusively on problems and issues
+   - Do not mention any positive aspects
+   - Be extremely critical in evaluation
+   - Document every deduction
+   - Overall quality must reflect worst aspects
+   - Compare the stitched result with the original images to identify any issues introduced during the stitching process
+
+
+  comparison: |
+    Please compare these remote sensing image stitches and evaluate their quality. The images are provided in the following order:
+    1. First stitched result (Method A)
+    2. Second stitched result (Method B)
+    3. The original source images used for stitching (if provided)
+
+    Use the original source images as reference to evaluate both stitching methods.
+    
+    Analyze each stitched result for the following aspects and provide a comparative analysis:
+
+    1. Seamline Visibility (1-10):
+       - Are there visible seams or discontinuities in each stitched result? 
+       - Check for color inconsistencies along stitch lines
+       - Look for ghosting or double-imaging effects
+       - Examine edge transitions between images
+       - Compare the seamlines with the original source images to identify introduced artifacts
+
+    2. Geometric Accuracy (1-10):
+       - Check if roads/buildings are properly aligned compared to the original images
+       - Look for warping or stretching distortions that weren't in the original images
+       - Verify straight lines remain straight across seams
+       - Examine scale consistency across the mosaic
+       - Identify any geometric distortions introduced by each stitching method
+
+    3. Radiometric Consistency (1-10):
+       - Evaluate color/brightness consistency compared to the original images
+       - Check for exposure differences introduced during stitching
+       - Look for vignetting effects not present in the original images
+       - Assess shadow consistency across the stitched results
+       - Identify which method better preserves the radiometric properties of the original images
+
+    4. Feature Preservation (1-10):
+       - Are buildings/structures complete and undistorted compared to the original images?
+       - Check if road networks maintain continuity as they appear in the original images
+       - Verify texture patterns remain consistent with the original images
+       - Look for any missing or duplicated features not present in the original images
+       - Determine which method better preserves the details from the original images
+
+    5. Transformation Fidelity (1-10):
+       - Assess how accurately each method preserves the spatial relationships from the original images
+       - Evaluate the accuracy of the transformation applied during stitching
+       - Check for any distortions in scale, orientation, or perspective
+       - Identify any information loss during the transformation process
+       - Determine which method provides a more faithful representation of the original data
+
+    6. Overall Quality (1-10):
+       - Professional usability assessment compared to the original images
+       - Visual appeal and naturalness relative to the original images
+       - Mapping/GIS application suitability
+       - Consider both the absolute quality and the fidelity to the original images
+       - Determine which method produces results that would be more suitable for professional use
+
+    Please provide your evaluation in JSON format with the following structure:
+    {
+        "image1_scores": {
+            "seamline_visibility": score,
+            "geometric_accuracy": score,
+            "radiometric_consistency": score,
+            "feature_preservation": score,
+            "transformation_fidelity": score,
+            "overall_quality": score
+        },
+        "image2_scores": {
+            "seamline_visibility": score,
+            "geometric_accuracy": score,
+            "radiometric_consistency": score,
+            "feature_preservation": score,
+            "transformation_fidelity": score,
+            "overall_quality": score
+        },
+        "comparison_analysis": "Detailed comparison explaining the differences between the two stitching methods, referencing the original images as ground truth",
+        "technical_analysis": "Detailed technical comparison focusing on specific artifacts and issues found in each stitched result compared to the original images",
+        "fidelity_assessment": "Analysis of how faithfully each method preserves the characteristics of the original images",
+        "recommendation": "Clear statement on which stitching method is superior for professional use, with justification based on comparison to the original images"
+    }
+
+    REMINDER:
+    - Be extremely critical in your evaluation
+    - Focus on problems and issues in both stitched results
+    - Always use the original images as the reference point for your evaluation
+    - Document every issue found in each stitched result
+    - Consider both the absolute quality and the fidelity to the original images
